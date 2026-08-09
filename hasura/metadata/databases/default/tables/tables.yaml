@@ -1,0 +1,204 @@
+# ============================================================================
+# Hasura metadata (Postgres source: "default")
+# This encodes LAYER 1 (org + role scoping) as Hasura row/column permissions.
+# LAYER 2 (step-level gating for db_write / webhook / notify / approval_gate)
+# is enforced in application code (mutation resolvers wrapped as Actions, and
+# the triggerWorkflowRun / approveStep Action handlers) — see actions/handler.
+#
+# Session variables used throughout (set by nhost auth JWT):
+#   X-Hasura-User-Id
+#   X-Hasura-Role         (we use "user" as the single authenticated Hasura
+#                          role; org-level owner/editor/viewer is enforced via
+#                          row filters against org_members, NOT via separate
+#                          Hasura roles — this keeps role checks org-scoped
+#                          rather than global)
+# ============================================================================
+
+- table:
+    schema: public
+    name: organizations
+  select_permissions:
+    - role: user
+      permission:
+        columns: [id, name, quota_period_start, quota_allowed, quota_used, created_at]
+        filter:
+          org_members:
+            user_id: { _eq: X-Hasura-User-Id }
+  array_relationships:
+    - name: members
+      using: { foreign_key_constraint_on: { table: org_members, column: org_id } }
+    - name: workflows
+      using: { foreign_key_constraint_on: { table: workflows, column: org_id } }
+    - name: usage_summary
+      using: { foreign_key_constraint_on: { table: org_usage_summary, column: org_id } }
+
+- table:
+    schema: public
+    name: org_members
+  select_permissions:
+    - role: user
+      permission:
+        columns: [id, org_id, user_id, role, created_at]
+        # any member of the org can see the member list (needed for approver UI)
+        filter:
+          org_id:
+            _in:
+              _ref: X-Hasura-User-Org-Ids   # populated via nhost auth hook, see README
+        # simpler/portable filter used if custom claim above isn't set up:
+        # filter: { organization: { members: { user_id: { _eq: X-Hasura-User-Id } } } }
+  insert_permissions:
+    - role: user
+      permission:
+        check:
+          # only an existing owner of the org may add members
+          org_id:
+            _in:
+              _ref: X-Hasura-Owner-Org-Ids
+        columns: [org_id, user_id, role]
+  update_permissions:
+    - role: user
+      permission:
+        columns: [role]
+        filter:
+          org_id: { _in: { _ref: X-Hasura-Owner-Org-Ids } }
+        check: null
+  delete_permissions:
+    - role: user
+      permission:
+        filter:
+          org_id: { _in: { _ref: X-Hasura-Owner-Org-Ids } }
+
+- table:
+    schema: public
+    name: workflows
+  select_permissions:
+    # LAYER 1: any org member (owner/editor/viewer) can see workflows in their org
+    - role: user
+      permission:
+        columns: [id, org_id, name, description, created_by, created_at, updated_at]
+        filter:
+          org_id:
+            _in: { _ref: X-Hasura-User-Org-Ids }
+  insert_permissions:
+    # LAYER 1: owner or editor only, and only within their own org (never another org's id)
+    - role: user
+      permission:
+        columns: [org_id, name, description, created_by]
+        check:
+          org_id: { _in: { _ref: X-Hasura-EditorPlus-Org-Ids } }
+  update_permissions:
+    - role: user
+      permission:
+        columns: [name, description]
+        filter:
+          org_id: { _in: { _ref: X-Hasura-EditorPlus-Org-Ids } }
+        check: null
+  delete_permissions:
+    - role: user
+      permission:
+        filter:
+          org_id: { _in: { _ref: X-Hasura-Owner-Org-Ids } }
+  array_relationships:
+    - name: steps
+      using: { foreign_key_constraint_on: { table: workflow_steps, column: workflow_id } }
+    - name: triggers
+      using: { foreign_key_constraint_on: { table: workflow_triggers, column: workflow_id } }
+    - name: runs
+      using: { foreign_key_constraint_on: { table: workflow_runs, column: workflow_id } }
+
+- table:
+    schema: public
+    name: workflow_steps
+  select_permissions:
+    - role: user
+      permission:
+        columns: [id, workflow_id, position, type, config, created_at]
+        filter:
+          workflow:
+            org_id: { _in: { _ref: X-Hasura-User-Org-Ids } }
+  insert_permissions:
+    # LAYER 1 (editor+) applied first via check on workflow.org_id
+    # LAYER 2 (db_write / notify restricted to owner) enforced by a Postgres
+    # CHECK-like guard: we additionally require owner-org membership whenever
+    # type is one of the sensitive kinds. Hasura permission filters can't do
+    # conditional-on-column-value checks across a set cleanly, so the FINAL
+    # authority for this rule lives in the create/edit workflow Action
+    # (actions/handler/lib/mutations.js -> assertStepTypeAllowed) which is
+    # what the frontend actually calls. This raw insert permission is kept
+    # narrow (editor+ in org) as defense-in-depth only.
+    - role: user
+      permission:
+        columns: [workflow_id, position, type, config]
+        check:
+          workflow:
+            org_id: { _in: { _ref: X-Hasura-EditorPlus-Org-Ids } }
+  update_permissions:
+    - role: user
+      permission:
+        columns: [position, config]
+        filter:
+          workflow:
+            org_id: { _in: { _ref: X-Hasura-EditorPlus-Org-Ids } }
+        check: null
+  delete_permissions:
+    - role: user
+      permission:
+        filter:
+          workflow:
+            org_id: { _in: { _ref: X-Hasura-EditorPlus-Org-Ids } }
+
+- table:
+    schema: public
+    name: workflow_triggers
+  select_permissions:
+    - role: user
+      permission:
+        # webhook_secret intentionally excluded from selectable columns
+        columns: [id, workflow_id, type, config, created_at]
+        filter:
+          workflow:
+            org_id: { _in: { _ref: X-Hasura-User-Org-Ids } }
+  insert_permissions:
+    # webhook triggers are LAYER 2 sensitive (owner-only) — narrowly scoped here,
+    # authoritatively enforced in the create/edit-workflow Action.
+    - role: user
+      permission:
+        columns: [workflow_id, type, config]
+        check:
+          workflow:
+            org_id: { _in: { _ref: X-Hasura-Owner-Org-Ids } }
+
+- table:
+    schema: public
+    name: workflow_runs
+  select_permissions:
+    - role: user
+      permission:
+        columns: [id, workflow_id, org_id, status, triggered_by, trigger_type, started_at, finished_at, error]
+        filter:
+          org_id: { _in: { _ref: X-Hasura-User-Org-Ids } }
+  array_relationships:
+    - name: step_runs
+      using: { foreign_key_constraint_on: { table: step_runs, column: workflow_run_id } }
+  # INSERT is intentionally NOT exposed to role "user" — runs are only ever
+  # created by the triggerWorkflowRun Action handler using the admin secret,
+  # after it re-validates org membership + role + quota server-side. This is
+  # the anti-ID-guessing guarantee for run creation.
+
+- table:
+    schema: public
+    name: step_runs
+  select_permissions:
+    # backs the live subscription; still hard-scoped to the caller's org so a
+    # user cannot subscribe to another org's workflow_run_id even if guessed.
+    - role: user
+      permission:
+        columns:
+          [id, workflow_run_id, step_id, org_id, position, type, status,
+           input, output, error, attempt_count, approved_by, approved_at,
+           started_at, finished_at]
+        filter:
+          org_id: { _in: { _ref: X-Hasura-User-Org-Ids } }
+  # UPDATE not exposed to role "user" — status transitions (including
+  # approval) only happen through the approveStep Action, which re-checks
+  # the approver's role server-side before writing anything.

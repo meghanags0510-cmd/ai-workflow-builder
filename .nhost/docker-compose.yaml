@@ -1,0 +1,561 @@
+services:
+    auth:
+        image: nhost/auth:0.49.1
+        depends_on:
+            graphql:
+                condition: service_healthy
+            postgres:
+                condition: service_healthy
+        environment:
+            AUTH_ACCESS_CONTROL_ALLOWED_EMAIL_DOMAINS: ""
+            AUTH_ACCESS_CONTROL_ALLOWED_EMAILS: ""
+            AUTH_ACCESS_CONTROL_ALLOWED_REDIRECT_URLS: ""
+            AUTH_ACCESS_CONTROL_BLOCKED_EMAIL_DOMAINS: ""
+            AUTH_ACCESS_CONTROL_BLOCKED_EMAILS: ""
+            AUTH_ACCESS_TOKEN_EXPIRES_IN: "900"
+            AUTH_ANONYMOUS_USERS_ENABLED: "false"
+            AUTH_API_PREFIX: /v1
+            AUTH_CLIENT_URL: http://localhost:3000
+            AUTH_CONCEAL_ERRORS: "false"
+            AUTH_DISABLE_AUTO_SIGNUP: "false"
+            AUTH_DISABLE_NEW_USERS: "false"
+            AUTH_DISABLE_SIGNUP: "false"
+            AUTH_EMAIL_PASSWORDLESS_ENABLED: "false"
+            AUTH_EMAIL_SIGNIN_EMAIL_VERIFIED_REQUIRED: "true"
+            AUTH_ENCRYPTION_KEY: 5181f67e2844e4b60d571fa346cac9c37fc00d1ff519212eae6cead138e639ba
+            AUTH_GRAVATAR_DEFAULT: blank
+            AUTH_GRAVATAR_ENABLED: "true"
+            AUTH_GRAVATAR_RATING: g
+            AUTH_HOST: 0.0.0.0
+            AUTH_JWT_CUSTOM_CLAIMS: '{}'
+            AUTH_JWT_CUSTOM_CLAIMS_DEFAULTS: '{}'
+            AUTH_LOCALE_ALLOWED_LOCALES: en
+            AUTH_LOCALE_DEFAULT: en
+            AUTH_MFA_ENABLED: "false"
+            AUTH_MFA_TOTP_ISSUER: ""
+            AUTH_OTP_EMAIL_ENABLED: "false"
+            AUTH_PASSWORD_HIBP_ENABLED: "false"
+            AUTH_PASSWORD_MIN_LENGTH: "9"
+            AUTH_PORT: "4000"
+            AUTH_RATE_LIMIT_BRUTE_FORCE_BURST: "10"
+            AUTH_RATE_LIMIT_BRUTE_FORCE_INTERVAL: 5m
+            AUTH_RATE_LIMIT_EMAIL_BURST: "10"
+            AUTH_RATE_LIMIT_EMAIL_INTERVAL: 1h
+            AUTH_RATE_LIMIT_EMAIL_IS_GLOBAL: "true"
+            AUTH_RATE_LIMIT_ENABLE: "true"
+            AUTH_RATE_LIMIT_GLOBAL_BURST: "100"
+            AUTH_RATE_LIMIT_GLOBAL_INTERVAL: 1m
+            AUTH_RATE_LIMIT_OAUTH2_SERVER_BURST: "100"
+            AUTH_RATE_LIMIT_OAUTH2_SERVER_INTERVAL: 5m
+            AUTH_RATE_LIMIT_SIGNUPS_BURST: "10"
+            AUTH_RATE_LIMIT_SIGNUPS_INTERVAL: 5m
+            AUTH_RATE_LIMIT_SMS_BURST: "10"
+            AUTH_RATE_LIMIT_SMS_INTERVAL: 1h
+            AUTH_REFRESH_TOKEN_EXPIRES_IN: "2592000"
+            AUTH_REQUIRE_ELEVATED_CLAIM: disabled
+            AUTH_SERVER_URL: https://local.auth.local.nhost.run/v1
+            AUTH_SMTP_AUTH_METHOD: LOGIN
+            AUTH_SMTP_HOST: mailhog
+            AUTH_SMTP_PASS: password
+            AUTH_SMTP_PORT: "1025"
+            AUTH_SMTP_SECURE: "false"
+            AUTH_SMTP_SENDER: auth@example.com
+            AUTH_SMTP_USER: user
+            AUTH_TURNSTILE_SECRET: ""
+            AUTH_USER_DEFAULT_ALLOWED_ROLES: user,me
+            AUTH_USER_DEFAULT_ROLE: user
+            HASURA_GRAPHQL_ADMIN_SECRET: nhost-admin-secret
+            HASURA_GRAPHQL_DATABASE_URL: postgres://nhost_hasura@postgres:5432/local
+            HASURA_GRAPHQL_GRAPHQL_URL: http://graphql:8080/v1/graphql
+            HASURA_GRAPHQL_JWT_SECRET: '{"key":"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqSFS8Kx9LuiYpIms+NoZ\ndSIcIgVp3z531bCSq1shx6ZqsKxHyNAjQ9vcYDBcW1gS1q0NFCDWyDLoNyd/lYUD\nlsc6zjXZAGyjiT1l/Qe9USHjXhT6Yv8SQlVbj8YCYPhYV9g6Bj922gXOmwXpWToH\nVYK5bjZmq897doksTErKiny6+FlPJvLVp3cpTFuNy6DKkZkIliuZnmf8EMFOVoFu\nQtNVlDZZZjk9TK9SP+qN1bvFPTdlCxdkA8ws8IkvhFivgfOflLRlzEE4fECEkaC3\ntZzGzjhPOmV5T8UC8eNz0Ir87nez8/fVyq61ffPkFftfGOjZ4hUfQqn+YW4sH/VT\njwIDAQAB\n-----END PUBLIC KEY-----","signing_key":"-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCpIVLwrH0u6Jik\niaz42hl1IhwiBWnfPnfVsJKrWyHHpmqwrEfI0CND29xgMFxbWBLWrQ0UINbIMug3\nJ3+VhQOWxzrONdkAbKOJPWX9B71RIeNeFPpi/xJCVVuPxgJg+FhX2DoGP3baBc6b\nBelZOgdVgrluNmarz3t2iSxMSsqKfLr4WU8m8tWndylMW43LoMqRmQiWK5meZ/wQ\nwU5WgW5C01WUNllmOT1Mr1I/6o3Vu8U9N2ULF2QDzCzwiS+EWK+B85+UtGXMQTh8\nQISRoLe1nMbOOE86ZXlPxQLx43PQivzud7Pz99XKrrV98+QV+18Y6NniFR9Cqf5h\nbiwf9VOPAgMBAAECggEAN08miH5gEc8O3AAKCPeKC7wz5wxOKyuKlN9Bl7gdu+S4\nTz6H2yv13GMyFmK6UUTkJEBDXqm+k4nSVvcbyhHNsqlEmdsSNAlTEbZ6e9zkFHw4\nlrPVjjpMBlVTtBjU/lE40sFreE+Y1oO/pQKx5PQNIfG2Iky4FserYIBLdEehJNhN\nCRX6IdCbgI4ZaRQCWAUVHbUKALN/8K4Yt1QegUNIyJwQQIlL3N+oHGtYbGef2Op0\nRvYLteA7PMntM5jJ2lUMt+6BEIbbZ0XgfS1y4dxTSl3TtQaJN2CMb1TcSz3VYgYd\nsqxylQDa23eMzxWMS2URJDX5A0OROVmhlrVs6j/BQQKBgQDeMvBgkutVvQLoqgoz\nV6TWVn96qrKCXir2PznVn5zwvkIGXInXiy09Qd20+VnWT1jZDa6/WAB6PyQ20EKe\ne9/0GIOfL3MlqiPxKCScmYf/vrUkXuO3IbtJCbHCcYkSYzIcZmm8cGDqumyWxp3K\nfMEdg8gl2cXGrO7J8IG+sgKe+wKBgQDC27wHbQJGqaWJdYgpq5sXpkpK3XSv/5Gr\npHat4D9v5u87krjgk1YX+ohb6rvDRaqHc1oslKermHJUYDpdlekeox2209EEt+8g\nftkcP2RvQqtDzGCPVHaKrE6M2d2TBgHTt53o+MxWOl7hMW5tS88tTxgi3XH64Rer\ngJtZ2A6pfQKBgQDKJr3ans/MKTHESy8Mlug4uGkySKovQU0Ey3DqkVRPEkkvUHF3\nz/9Qg+QZCeJZv8atcm1RV9bXYSqpU7/IQBr4EHVvFdREqA4bENJ+RpAcdHyIomu5\n6M5jHJbEuFZkjCrC+8mmzvbdls3EPt6/odBv8bzd8sqkfiChSFZCD+GikQKBgDqJ\nmGsCrHRd8oTg8g7SprzsD9V9wdg9hp1xwtVpUKVlUukqoq+Uk4CQmvZCBjYbb6dR\nV/2ciuJZ4b7HScFjj6zMg9iwuVIZj5TLhp2dzaY++QRdGYT1cscmDFL0AERywYnA\n14dtdrVQw8ATAYGEDLEn2bBfpiYgCORUtla/OWhhAoGBAKDuxNcT4FGhNwTvsyZR\nIeLjeQe+DF4KrAuIjg3W3oM5Q6/iNXZbTpeiCEXuQtgOdjtiJ62PbW+ow78mH5mf\nc8v41oQURBPIkvv3oAmr3AA6ZES5JawUjEA4wa1J8+SQHsn6qWQYCa1VhcZ60zPU\ns6fJmz3ZeArPI8KFSI3Q2xqm\n-----END PRIVATE KEY-----","kid":"49C0CEDD-255D-43DA-8880-30440B24F784","type":"RS256"}'
+            POSTGRES_MIGRATIONS_CONNECTION: postgres://nhost_auth_admin@postgres:5432/local
+        extra_hosts:
+            - host.docker.internal:host-gateway
+        healthcheck:
+            test:
+                - CMD
+                - wget
+                - --spider
+                - -S
+                - http://localhost:4000/healthz
+            timeout: 60s
+            interval: 5s
+            start_period: 60s
+        labels:
+            traefik.enable: "true"
+            traefik.http.routers.auth.entrypoints: web
+            traefik.http.routers.auth.rule: (HostRegexp(`^.+\.auth\.local\.nhost\.run$`) || Host(`local.auth.nhost.run`))
+            traefik.http.routers.auth.service: auth
+            traefik.http.routers.auth.tls: "true"
+            traefik.http.services.auth.loadbalancer.server.port: "4000"
+        networks:
+            default:
+                aliases:
+                    - hasura-auth-service
+        restart: always
+        volumes:
+            - type: bind
+              source: nhost/emails
+              target: /app/email-templates
+              read_only: false
+    configserver:
+        image: nhost/cli:1.50.1
+        command:
+            - configserver
+            - --enable-playground
+            - --debug
+        environment:
+            DOCKER_COMPOSE_PROJECT: ai-workflow-builder
+            DOCKER_HOST: unix:///var/run/docker.sock
+            NHOST_APP_ID: fb1b996b-ef77-4f2d-bf19-17bb1d0dfa35
+        extra_hosts: []
+        labels:
+            traefik.enable: "true"
+            traefik.http.routers.configserver.entrypoints: web
+            traefik.http.routers.configserver.rule: (HostRegexp(`^.+\.dashboard\.local\.nhost\.run$`) || Host(`local.dashboard.nhost.run`))&& PathPrefix(`/v1/configserver`)
+            traefik.http.routers.configserver.service: configserver
+            traefik.http.routers.configserver.tls: "true"
+            traefik.http.routers.logs.entrypoints: web
+            traefik.http.routers.logs.rule: (HostRegexp(`^.+\.dashboard\.local\.nhost\.run$`) || Host(`local.dashboard.nhost.run`))&& PathPrefix(`/v1/logs`)
+            traefik.http.routers.logs.service: logs
+            traefik.http.routers.logs.tls: "true"
+            traefik.http.services.configserver.loadbalancer.server.port: "8088"
+            traefik.http.services.logs.loadbalancer.server.port: "8088"
+        restart: always
+        volumes:
+            - type: bind
+              source: nhost
+              target: /tmp/root/nhost
+              read_only: false
+            - type: bind
+              source: .
+              target: /tmp/root
+              read_only: false
+            - type: bind
+              source: /var/run/docker.sock
+              target: /var/run/docker.sock
+              read_only: true
+              bind:
+                selinux: z
+    console:
+        image: nhost/graphql-engine:v2.48.10-ce.cli-migrations-v3
+        depends_on:
+            graphql:
+                condition: service_healthy
+        command:
+            - bash
+            - -c
+            - |4-
+                              hasura-cli \
+                                  console \
+                                  --no-browser \
+                                  --endpoint http://graphql:8080 \
+                                  --address 0.0.0.0 \
+                                  --console-port 9695 \
+                                  --api-port 443 \
+                                  --api-host https://local.hasura.local.nhost.run \
+                                  --console-hge-endpoint https://local.hasura.local.nhost.run
+        environment:
+            GRAPHITE_WEBHOOK_SECRET: ""
+            HASURA_GRAPHQL_ADMIN_INTERNAL_ERRORS: "true"
+            HASURA_GRAPHQL_ADMIN_SECRET: nhost-admin-secret
+            HASURA_GRAPHQL_CONSOLE_ASSETS_DIR: /srv/console-assets
+            HASURA_GRAPHQL_CORS_DOMAIN: '*'
+            HASURA_GRAPHQL_DATABASE_URL: postgres://nhost_hasura@postgres:5432/local
+            HASURA_GRAPHQL_DEV_MODE: "true"
+            HASURA_GRAPHQL_DISABLE_CORS: "false"
+            HASURA_GRAPHQL_ENABLE_ALLOWLIST: "false"
+            HASURA_GRAPHQL_ENABLE_CONSOLE: "true"
+            HASURA_GRAPHQL_ENABLE_REMOTE_SCHEMA_PERMISSIONS: "false"
+            HASURA_GRAPHQL_ENABLE_TELEMETRY: "false"
+            HASURA_GRAPHQL_ENABLED_APIS: metadata,graphql,pgdump,config
+            HASURA_GRAPHQL_ENABLED_LOG_TYPES: startup,http-log,webhook-log,websocket-log
+            HASURA_GRAPHQL_EVENTS_HTTP_POOL_SIZE: "100"
+            HASURA_GRAPHQL_INFER_FUNCTION_PERMISSIONS: "true"
+            HASURA_GRAPHQL_JWT_SECRET: '{"key":"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqSFS8Kx9LuiYpIms+NoZ\ndSIcIgVp3z531bCSq1shx6ZqsKxHyNAjQ9vcYDBcW1gS1q0NFCDWyDLoNyd/lYUD\nlsc6zjXZAGyjiT1l/Qe9USHjXhT6Yv8SQlVbj8YCYPhYV9g6Bj922gXOmwXpWToH\nVYK5bjZmq897doksTErKiny6+FlPJvLVp3cpTFuNy6DKkZkIliuZnmf8EMFOVoFu\nQtNVlDZZZjk9TK9SP+qN1bvFPTdlCxdkA8ws8IkvhFivgfOflLRlzEE4fECEkaC3\ntZzGzjhPOmV5T8UC8eNz0Ir87nez8/fVyq61ffPkFftfGOjZ4hUfQqn+YW4sH/VT\njwIDAQAB\n-----END PUBLIC KEY-----","type":"RS256"}'
+            HASURA_GRAPHQL_LIVE_QUERIES_MULTIPLEXED_BATCH_SIZE: "100"
+            HASURA_GRAPHQL_LIVE_QUERIES_MULTIPLEXED_REFETCH_INTERVAL: "1000"
+            HASURA_GRAPHQL_LOG_LEVEL: warn
+            HASURA_GRAPHQL_PG_CONNECTIONS: "50"
+            HASURA_GRAPHQL_PG_TIMEOUT: "180"
+            HASURA_GRAPHQL_STRINGIFY_NUMERIC_TYPES: "false"
+            HASURA_GRAPHQL_TX_ISOLATION: read-committed
+            HASURA_GRAPHQL_UNAUTHORIZED_ROLE: public
+            HASURA_GRAPHQL_USE_PREPARED_STATEMENTS: "true"
+            HASURA_GRAPHQL_WS_READ_COOKIE: "false"
+            HOME: /tmp
+            NHOST_ADMIN_SECRET: nhost-admin-secret
+            NHOST_AUTH_URL: https://local.auth.local.nhost.run/v1
+            NHOST_FUNCTIONS_URL: https://local.functions.local.nhost.run/v1
+            NHOST_GRAPHQL_URL: https://local.graphql.local.nhost.run/v1
+            NHOST_HASURA_URL: https://local.hasura.local.nhost.run
+            NHOST_JWT_SECRET: '{"key":"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqSFS8Kx9LuiYpIms+NoZ\ndSIcIgVp3z531bCSq1shx6ZqsKxHyNAjQ9vcYDBcW1gS1q0NFCDWyDLoNyd/lYUD\nlsc6zjXZAGyjiT1l/Qe9USHjXhT6Yv8SQlVbj8YCYPhYV9g6Bj922gXOmwXpWToH\nVYK5bjZmq897doksTErKiny6+FlPJvLVp3cpTFuNy6DKkZkIliuZnmf8EMFOVoFu\nQtNVlDZZZjk9TK9SP+qN1bvFPTdlCxdkA8ws8IkvhFivgfOflLRlzEE4fECEkaC3\ntZzGzjhPOmV5T8UC8eNz0Ir87nez8/fVyq61ffPkFftfGOjZ4hUfQqn+YW4sH/VT\njwIDAQAB\n-----END PUBLIC KEY-----","type":"RS256"}'
+            NHOST_REGION: local
+            NHOST_STORAGE_URL: https://local.storage.local.nhost.run/v1
+            NHOST_SUBDOMAIN: local
+            NHOST_WEBHOOK_SECRET: nhost-webhook-secret
+        extra_hosts:
+            - host.docker.internal:host-gateway
+            - local.hasura.local.nhost.run:0.0.0.0
+        healthcheck:
+            test:
+                - CMD-SHELL
+                - timeout 1s bash -c ':> /dev/tcp/127.0.0.1/9695' || exit 1
+            timeout: 60s
+            interval: 5s
+            start_period: 60s
+        labels:
+            traefik.enable: "true"
+            traefik.http.routers.console.entrypoints: web
+            traefik.http.routers.console.rule: (HostRegexp(`^.+\.hasura\.local\.nhost\.run$`) || Host(`local.hasura.nhost.run`))
+            traefik.http.routers.console.service: console
+            traefik.http.routers.console.tls: "true"
+            traefik.http.routers.migrate.entrypoints: web
+            traefik.http.routers.migrate.rule: (HostRegexp(`^.+\.hasura\.local\.nhost\.run$`) || Host(`local.hasura.nhost.run`))&& PathPrefix(`/apis/`)
+            traefik.http.routers.migrate.service: migrate
+            traefik.http.routers.migrate.tls: "true"
+            traefik.http.services.console.loadbalancer.server.port: "9695"
+            traefik.http.services.migrate.loadbalancer.server.port: "443"
+        restart: always
+        user: 1000:1001
+        volumes:
+            - type: bind
+              source: nhost
+              target: /app
+              read_only: false
+        working_dir: /app
+    dashboard:
+        image: nhost/dashboard:3.2.1
+        environment:
+            NEXT_PUBLIC_ENV: dev
+            NEXT_PUBLIC_NHOST_ADMIN_SECRET: nhost-admin-secret
+            NEXT_PUBLIC_NHOST_APP_ID: fb1b996b-ef77-4f2d-bf19-17bb1d0dfa35
+            NEXT_PUBLIC_NHOST_AUTH_URL: https://local.auth.local.nhost.run/v1
+            NEXT_PUBLIC_NHOST_CONFIGSERVER_URL: https://local.dashboard.local.nhost.run/v1/configserver/graphql
+            NEXT_PUBLIC_NHOST_FUNCTIONS_URL: https://local.functions.local.nhost.run/v1
+            NEXT_PUBLIC_NHOST_GRAPHQL_URL: https://local.graphql.local.nhost.run/v1
+            NEXT_PUBLIC_NHOST_HASURA_API_URL: https://local.hasura.local.nhost.run
+            NEXT_PUBLIC_NHOST_HASURA_CONSOLE_URL: https://local.hasura.local.nhost.run/console
+            NEXT_PUBLIC_NHOST_HASURA_MIGRATIONS_API_URL: https://local.hasura.local.nhost.run/apis/migrate
+            NEXT_PUBLIC_NHOST_LOGS_GRAPHQL_URL: https://local.dashboard.local.nhost.run/v1/logs/graphql
+            NEXT_PUBLIC_NHOST_LOGS_WEBSOCKET: wss://local.dashboard.local.nhost.run/v1/logs/graphql
+            NEXT_PUBLIC_NHOST_PLATFORM: "false"
+            NEXT_PUBLIC_NHOST_STORAGE_URL: https://local.storage.local.nhost.run/v1
+        extra_hosts:
+            - host.docker.internal:host-gateway
+        labels:
+            traefik.enable: "true"
+            traefik.http.routers.dashboard.entrypoints: web
+            traefik.http.routers.dashboard.rule: (HostRegexp(`^.+\.dashboard\.local\.nhost\.run$`) || Host(`local.dashboard.nhost.run`))
+            traefik.http.routers.dashboard.service: dashboard
+            traefik.http.routers.dashboard.tls: "true"
+            traefik.http.services.dashboard.loadbalancer.server.port: "3000"
+        restart: ""
+        working_dir: ""
+    functions:
+        image: nhost/functions:22-2.2.0
+        environment:
+            GRAPHITE_WEBHOOK_SECRET: ""
+            HASURA_GRAPHQL_ADMIN_SECRET: nhost-admin-secret
+            HASURA_GRAPHQL_DATABASE_URL: postgres://nhost_auth_admin@local.db.nhost.run:5432/local
+            HASURA_GRAPHQL_GRAPHQL_URL: http://graphql:8080/v1/graphql
+            HASURA_GRAPHQL_JWT_SECRET: '{"key":"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqSFS8Kx9LuiYpIms+NoZ\ndSIcIgVp3z531bCSq1shx6ZqsKxHyNAjQ9vcYDBcW1gS1q0NFCDWyDLoNyd/lYUD\nlsc6zjXZAGyjiT1l/Qe9USHjXhT6Yv8SQlVbj8YCYPhYV9g6Bj922gXOmwXpWToH\nVYK5bjZmq897doksTErKiny6+FlPJvLVp3cpTFuNy6DKkZkIliuZnmf8EMFOVoFu\nQtNVlDZZZjk9TK9SP+qN1bvFPTdlCxdkA8ws8IkvhFivgfOflLRlzEE4fECEkaC3\ntZzGzjhPOmV5T8UC8eNz0Ir87nez8/fVyq61ffPkFftfGOjZ4hUfQqn+YW4sH/VT\njwIDAQAB\n-----END PUBLIC KEY-----","type":"RS256"}'
+            NHOST_ADMIN_SECRET: nhost-admin-secret
+            NHOST_AUTH_URL: https://local.auth.local.nhost.run/v1
+            NHOST_FUNCTIONS_URL: https://local.functions.local.nhost.run/v1
+            NHOST_GRAPHQL_URL: https://local.graphql.local.nhost.run/v1
+            NHOST_HASURA_URL: https://local.hasura.local.nhost.run/console
+            NHOST_JWT_SECRET: '{"key":"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqSFS8Kx9LuiYpIms+NoZ\ndSIcIgVp3z531bCSq1shx6ZqsKxHyNAjQ9vcYDBcW1gS1q0NFCDWyDLoNyd/lYUD\nlsc6zjXZAGyjiT1l/Qe9USHjXhT6Yv8SQlVbj8YCYPhYV9g6Bj922gXOmwXpWToH\nVYK5bjZmq897doksTErKiny6+FlPJvLVp3cpTFuNy6DKkZkIliuZnmf8EMFOVoFu\nQtNVlDZZZjk9TK9SP+qN1bvFPTdlCxdkA8ws8IkvhFivgfOflLRlzEE4fECEkaC3\ntZzGzjhPOmV5T8UC8eNz0Ir87nez8/fVyq61ffPkFftfGOjZ4hUfQqn+YW4sH/VT\njwIDAQAB\n-----END PUBLIC KEY-----","type":"RS256"}'
+            NHOST_REGION: local
+            NHOST_STORAGE_URL: https://local.storage.local.nhost.run/v1
+            NHOST_SUBDOMAIN: local
+            NHOST_WEBHOOK_SECRET: nhost-webhook-secret
+        extra_hosts:
+            - host.docker.internal:host-gateway
+        healthcheck:
+            test:
+                - CMD
+                - wget
+                - --spider
+                - -S
+                - http://localhost:3000/healthz
+            timeout: 600s
+            interval: 5s
+            start_period: 600s
+        labels:
+            traefik.enable: "true"
+            traefik.http.middlewares.replace-functions.replacepathregex.regex: /v1(/|$$)(.*)
+            traefik.http.middlewares.replace-functions.replacepathregex.replacement: /$$2
+            traefik.http.routers.functions.entrypoints: web
+            traefik.http.routers.functions.middlewares: replace-functions
+            traefik.http.routers.functions.rule: (HostRegexp(`^.+\.functions\.local\.nhost\.run$`) || Host(`local.functions.nhost.run`))&& PathPrefix(`/v1`)
+            traefik.http.routers.functions.service: functions
+            traefik.http.routers.functions.tls: "true"
+            traefik.http.services.functions.loadbalancer.server.port: "3000"
+        networks:
+            default:
+                aliases:
+                    - functions-service
+        restart: always
+        volumes:
+            - type: bind
+              source: .
+              target: /opt/project
+              read_only: false
+            - type: volume
+              source: nogit-root_node_modules
+              target: /opt/project/node_modules
+              read_only: false
+            - type: volume
+              source: nogit-functions_node_modules
+              target: /opt/project/functions/node_modules
+              read_only: false
+    graphql:
+        image: nhost/graphql-engine:v2.48.10-ce
+        depends_on:
+            postgres:
+                condition: service_healthy
+        environment:
+            GRAPHITE_WEBHOOK_SECRET: ""
+            HASURA_GRAPHQL_ADMIN_INTERNAL_ERRORS: "true"
+            HASURA_GRAPHQL_ADMIN_SECRET: nhost-admin-secret
+            HASURA_GRAPHQL_CONSOLE_ASSETS_DIR: /srv/console-assets
+            HASURA_GRAPHQL_CORS_DOMAIN: '*'
+            HASURA_GRAPHQL_DATABASE_URL: postgres://nhost_hasura@postgres:5432/local
+            HASURA_GRAPHQL_DEV_MODE: "true"
+            HASURA_GRAPHQL_DISABLE_CORS: "false"
+            HASURA_GRAPHQL_ENABLE_ALLOWLIST: "false"
+            HASURA_GRAPHQL_ENABLE_CONSOLE: "true"
+            HASURA_GRAPHQL_ENABLE_REMOTE_SCHEMA_PERMISSIONS: "false"
+            HASURA_GRAPHQL_ENABLE_TELEMETRY: "false"
+            HASURA_GRAPHQL_ENABLED_APIS: metadata,graphql,pgdump,config
+            HASURA_GRAPHQL_ENABLED_LOG_TYPES: startup,http-log,webhook-log,websocket-log
+            HASURA_GRAPHQL_EVENTS_HTTP_POOL_SIZE: "100"
+            HASURA_GRAPHQL_INFER_FUNCTION_PERMISSIONS: "true"
+            HASURA_GRAPHQL_JWT_SECRET: '{"key":"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqSFS8Kx9LuiYpIms+NoZ\ndSIcIgVp3z531bCSq1shx6ZqsKxHyNAjQ9vcYDBcW1gS1q0NFCDWyDLoNyd/lYUD\nlsc6zjXZAGyjiT1l/Qe9USHjXhT6Yv8SQlVbj8YCYPhYV9g6Bj922gXOmwXpWToH\nVYK5bjZmq897doksTErKiny6+FlPJvLVp3cpTFuNy6DKkZkIliuZnmf8EMFOVoFu\nQtNVlDZZZjk9TK9SP+qN1bvFPTdlCxdkA8ws8IkvhFivgfOflLRlzEE4fECEkaC3\ntZzGzjhPOmV5T8UC8eNz0Ir87nez8/fVyq61ffPkFftfGOjZ4hUfQqn+YW4sH/VT\njwIDAQAB\n-----END PUBLIC KEY-----","type":"RS256"}'
+            HASURA_GRAPHQL_LIVE_QUERIES_MULTIPLEXED_BATCH_SIZE: "100"
+            HASURA_GRAPHQL_LIVE_QUERIES_MULTIPLEXED_REFETCH_INTERVAL: "1000"
+            HASURA_GRAPHQL_LOG_LEVEL: warn
+            HASURA_GRAPHQL_PG_CONNECTIONS: "50"
+            HASURA_GRAPHQL_PG_TIMEOUT: "180"
+            HASURA_GRAPHQL_STRINGIFY_NUMERIC_TYPES: "false"
+            HASURA_GRAPHQL_TX_ISOLATION: read-committed
+            HASURA_GRAPHQL_UNAUTHORIZED_ROLE: public
+            HASURA_GRAPHQL_USE_PREPARED_STATEMENTS: "true"
+            HASURA_GRAPHQL_WS_READ_COOKIE: "false"
+            NHOST_ADMIN_SECRET: nhost-admin-secret
+            NHOST_AUTH_URL: https://local.auth.local.nhost.run/v1
+            NHOST_FUNCTIONS_URL: https://local.functions.local.nhost.run/v1
+            NHOST_GRAPHQL_URL: https://local.graphql.local.nhost.run/v1
+            NHOST_HASURA_URL: https://local.hasura.local.nhost.run
+            NHOST_JWT_SECRET: '{"key":"-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqSFS8Kx9LuiYpIms+NoZ\ndSIcIgVp3z531bCSq1shx6ZqsKxHyNAjQ9vcYDBcW1gS1q0NFCDWyDLoNyd/lYUD\nlsc6zjXZAGyjiT1l/Qe9USHjXhT6Yv8SQlVbj8YCYPhYV9g6Bj922gXOmwXpWToH\nVYK5bjZmq897doksTErKiny6+FlPJvLVp3cpTFuNy6DKkZkIliuZnmf8EMFOVoFu\nQtNVlDZZZjk9TK9SP+qN1bvFPTdlCxdkA8ws8IkvhFivgfOflLRlzEE4fECEkaC3\ntZzGzjhPOmV5T8UC8eNz0Ir87nez8/fVyq61ffPkFftfGOjZ4hUfQqn+YW4sH/VT\njwIDAQAB\n-----END PUBLIC KEY-----","type":"RS256"}'
+            NHOST_REGION: local
+            NHOST_STORAGE_URL: https://local.storage.local.nhost.run/v1
+            NHOST_SUBDOMAIN: local
+            NHOST_WEBHOOK_SECRET: nhost-webhook-secret
+        extra_hosts:
+            - host.docker.internal:host-gateway
+        healthcheck:
+            test:
+                - CMD-SHELL
+                - curl http://localhost:8080/healthz > /dev/null 2>&1
+            timeout: 60s
+            interval: 5s
+            start_period: 60s
+        labels:
+            traefik.enable: "true"
+            traefik.http.middlewares.replace-graphql.replacepathregex.regex: /v1(/|$$)(.*)
+            traefik.http.middlewares.replace-graphql.replacepathregex.replacement: /v1/graphql$$2
+            traefik.http.routers.graphql.entrypoints: web
+            traefik.http.routers.graphql.middlewares: replace-graphql
+            traefik.http.routers.graphql.rule: (HostRegexp(`^.+\.graphql\.local\.nhost\.run$`) || Host(`local.graphql.nhost.run`))&& PathPrefix(`/v1`)
+            traefik.http.routers.graphql.service: graphql
+            traefik.http.routers.graphql.tls: "true"
+            traefik.http.routers.hasura.entrypoints: web
+            traefik.http.routers.hasura.rule: (HostRegexp(`^.+\.hasura\.local\.nhost\.run$`) || Host(`local.hasura.nhost.run`))&& ( PathPrefix(`/v1`) || PathPrefix(`/v2`) || PathPrefix(`/api/`) || PathPrefix(`/console/assets`) )
+            traefik.http.routers.hasura.service: hasura
+            traefik.http.routers.hasura.tls: "true"
+            traefik.http.services.graphql.loadbalancer.server.port: "8080"
+            traefik.http.services.hasura.loadbalancer.server.port: "8080"
+        networks:
+            default:
+                aliases:
+                    - hasura-service
+        restart: always
+    mailhog:
+        image: jcalonso/mailhog:v1.0.1
+        environment:
+            SMTP_HOST: mailhog
+            SMTP_PASS: password
+            SMTP_PORT: "1025"
+            SMTP_SECURE: "false"
+            SMTP_SENDER: auth@example.com
+            SMTP_USER: user
+        extra_hosts:
+            - host.docker.internal:host-gateway
+        labels:
+            traefik.enable: "true"
+            traefik.http.routers.mailhog.entrypoints: web
+            traefik.http.routers.mailhog.rule: (HostRegexp(`^.+\.mailhog\.local\.nhost\.run$`) || Host(`local.mailhog.nhost.run`))
+            traefik.http.routers.mailhog.service: mailhog
+            traefik.http.routers.mailhog.tls: "true"
+            traefik.http.services.mailhog.loadbalancer.server.port: "8025"
+        restart: always
+        volumes:
+            - type: volume
+              source: mailhog_nogit
+              target: /maildir
+              read_only: false
+    minio:
+        image: minio/minio:RELEASE.2025-02-28T09-55-16Z
+        entrypoint:
+            - /bin/sh
+        command:
+            - -c
+            - mkdir -p /data/nhost && /usr/bin/minio server --address :9000 /data
+        environment:
+            MINIO_ROOT_PASSWORD: minioaccesskey123123
+            MINIO_ROOT_USER: minioaccesskey123123
+        extra_hosts:
+            - host.docker.internal:host-gateway
+        restart: always
+        volumes:
+            - type: volume
+              source: minio_nogit
+              target: /data
+    postgres:
+        image: nhost/postgres:14.20-20251217-1
+        command:
+            - postgres
+            - -c
+            - config_file=/etc/postgresql.conf
+            - -c
+            - hba_file=/etc/pg_hba_local.conf
+        environment:
+            PGDATA: /var/lib/postgresql/data/pgdata
+            POSTGRES_DB: local
+            POSTGRES_DEV_INSECURE: "true"
+            POSTGRES_PASSWORD: postgres
+            POSTGRES_USER: postgres
+        extra_hosts:
+            - host.docker.internal:host-gateway
+        healthcheck:
+            test:
+                - CMD-SHELL
+                - pg_isready -U postgres -d postgres -q
+            timeout: 60s
+            interval: 5s
+            start_period: 60s
+        networks:
+            default:
+                aliases:
+                    - postgres-service
+        ports:
+            - mode: ingress
+              target: 5432
+              published: "5432"
+              protocol: tcp
+        restart: always
+        volumes:
+            - type: volume
+              source: pgdata_nogit
+              target: /var/lib/postgresql/data/pgdata
+              read_only: false
+            - type: bind
+              source: .nhost/data/db/pg_hba_local.conf
+              target: /etc/pg_hba_local.conf
+              read_only: false
+    storage:
+        image: nhost/storage:0.14.0
+        depends_on:
+            graphql:
+                condition: service_healthy
+            minio:
+                condition: service_started
+            postgres:
+                condition: service_healthy
+        command:
+            - serve
+        environment:
+            BIND: :5000
+            HASURA_ENDPOINT: http://graphql:8080/v1
+            HASURA_GRAPHQL_ADMIN_SECRET: nhost-admin-secret
+            HASURA_METADATA: "1"
+            POSTGRES_MIGRATIONS: "1"
+            POSTGRES_MIGRATIONS_SOURCE: postgres://nhost_storage_admin@postgres:5432/local?sslmode=disable
+            PUBLIC_URL: https://local.storage.local.nhost.run
+            S3_ACCESS_KEY: minioaccesskey123123
+            S3_BUCKET: nhost
+            S3_ENDPOINT: http://minio:9000
+            S3_REGION: ""
+            S3_ROOT_FOLDER: ""
+            S3_SECRET_KEY: minioaccesskey123123
+        extra_hosts:
+            - host.docker.internal:host-gateway
+        labels:
+            traefik.enable: "true"
+            traefik.http.routers.storage.entrypoints: web
+            traefik.http.routers.storage.rule: (HostRegexp(`^.+\.storage\.local\.nhost\.run$`) || Host(`local.storage.nhost.run`))&& PathPrefix(`/v1`)
+            traefik.http.routers.storage.service: storage
+            traefik.http.routers.storage.tls: "true"
+            traefik.http.services.storage.loadbalancer.server.port: "5000"
+        networks:
+            default:
+                aliases:
+                    - hasura-storage-service
+        restart: always
+    traefik:
+        image: traefik:v3.6
+        command:
+            - --api.insecure=true
+            - --providers.docker=true
+            - --providers.docker.endpoint=unix:///var/run/docker.sock
+            - --providers.file.directory=/opt/traefik
+            - --providers.file.watch=true
+            - --providers.docker.exposedbydefault=false
+            - --providers.docker.constraints=Label(`com.docker.compose.project`,`ai-workflow-builder`)
+            - --entrypoints.web.address=:443
+        extra_hosts:
+            - host.docker.internal:host-gateway
+        networks:
+            default:
+                aliases:
+                    - local.auth.local.nhost.run
+                    - local.db.local.nhost.run
+                    - local.functions.local.nhost.run
+                    - local.graphql.local.nhost.run
+                    - local.hasura.local.nhost.run
+                    - local.storage.local.nhost.run
+                    - local.dashboard.local.nhost.run
+                    - local.mailhog.local.nhost.run
+                    - local.auth.nhost.run
+                    - local.db.nhost.run
+                    - local.functions.nhost.run
+                    - local.graphql.nhost.run
+                    - local.hasura.nhost.run
+                    - local.storage.nhost.run
+                    - local.dashboard.nhost.run
+                    - local.mailhog.nhost.run
+        ports:
+            - mode: ingress
+              target: 443
+              published: "443"
+              protocol: tcp
+        restart: always
+        volumes:
+            - type: bind
+              source: .nhost/traefik
+              target: /opt/traefik
+              read_only: true
+            - type: bind
+              source: /var/run/docker.sock
+              target: /var/run/docker.sock
+              read_only: true
+              bind:
+                selinux: z
+volumes:
+    mailhog_nogit: {}
+    minio_nogit: {}
+    nogit-functions_node_modules: {}
+    nogit-root_node_modules: {}
+    pgdata_nogit: {}

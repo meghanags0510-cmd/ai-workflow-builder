@@ -1,0 +1,83 @@
+actions:
+  - name: triggerWorkflowRun
+    definition:
+      kind: synchronous
+      handler: '{{ACTION_BASE_URL}}/actions/trigger-workflow-run'
+      forward_client_headers: true
+      headers:
+        - name: x-hasura-admin-secret
+          value_from_env: HASURA_GRAPHQL_ADMIN_SECRET
+    permissions:
+      - role: user
+
+  - name: approveStep
+    definition:
+      kind: synchronous
+      handler: '{{ACTION_BASE_URL}}/actions/approve-step'
+      forward_client_headers: true
+      headers:
+        - name: x-hasura-admin-secret
+          value_from_env: HASURA_GRAPHQL_ADMIN_SECRET
+    permissions:
+      - role: user
+
+custom_types:
+  input_objects:
+    - name: TriggerWorkflowRunInput
+      fields:
+        - name: workflow_id
+          type: uuid!
+    - name: ApproveStepInput
+      fields:
+        - name: step_run_id
+          type: uuid!
+  objects:
+    - name: TriggerWorkflowRunOutput
+      fields:
+        - name: workflow_run_id
+          type: uuid!
+        - name: status
+          type: String!
+    - name: ApproveStepOutput
+      fields:
+        - name: step_run_id
+          type: uuid!
+        - name: status
+          type: String!
+
+# ----------------------------------------------------------------------------
+# Event Trigger: database_event workflow trigger type. Point this at whatever
+# "watched" table(s) a workflow_trigger of type database_event names in its
+# config (e.g. {"table": "leads", "op": "INSERT"}). For the assignment demo
+# we wire one concrete example against a `leads` table.
+# ----------------------------------------------------------------------------
+event_triggers:
+  - name: leads_insert_starts_workflow
+    table:
+      schema: public
+      name: leads
+    insert:
+      columns: '*'
+    webhook: '{{ACTION_BASE_URL}}/events/leads-insert'
+    headers:
+      - name: x-hasura-admin-secret
+        value_from_env: HASURA_GRAPHQL_ADMIN_SECRET
+    retry_conf:
+      num_retries: 3
+      interval_sec: 10
+      timeout_sec: 30
+
+# ----------------------------------------------------------------------------
+# Scheduled trigger example (cron-based workflow trigger type)
+# ----------------------------------------------------------------------------
+cron_triggers:
+  - name: run_scheduled_workflows
+    webhook: '{{ACTION_BASE_URL}}/scheduled/run-due-workflows'
+    schedule: '*/5 * * * *'   # every 5 minutes; checks workflow_triggers of type "scheduled"
+    include_in_metadata: true
+    headers:
+      - name: x-hasura-admin-secret
+        value_from_env: HASURA_GRAPHQL_ADMIN_SECRET
+    retry_conf:
+      num_retries: 1
+      timeout_seconds: 60
